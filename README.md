@@ -2,7 +2,7 @@
 
 Расширение для **Google Chrome 120+** заменяет страницу новой вкладки. На ней можно искать в Google, открывать частые сайты и работать с папками из закладок Chrome.
 
-**[Скачать расширение 1.0.14 для Chrome · ZIP](https://github.com/Daniil-Solovyev/chrome-startpage/releases/download/v1.0.14/moya-startovaya-1.0.14.zip)** · [Все версии](https://github.com/Daniil-Solovyev/chrome-startpage/releases)
+**[Скачать расширение 1.0.14 для Chrome · ZIP](https://github.com/Daniil-Solovyev/chrome-startpage/releases/download/v1.0.14/chrome-startpage-1.0.14.zip)** · [Все версии](https://github.com/Daniil-Solovyev/chrome-startpage/releases)
 
 **Русский · English** — выберите язык при первом запуске или в разделе **Настройки → Оформление → Язык**. Перевод применяется сразу. Названия ваших закладок и папок остаются прежними.
 
@@ -11,7 +11,7 @@
 
 **My Start Page** replaces the Chrome new tab page with Google Search, shortcuts and your Chrome bookmarks. Requires Chrome 120 or later.
 
-1. [Download the extension ZIP](https://github.com/Daniil-Solovyev/chrome-startpage/releases/download/v1.0.14/moya-startovaya-1.0.14.zip) and extract it to a permanent folder.
+1. [Download the extension ZIP](https://github.com/Daniil-Solovyev/chrome-startpage/releases/download/v1.0.14/chrome-startpage-1.0.14.zip) and extract it to a permanent folder.
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`.
 3. Open a new tab. Choose **English** from the **Язык** menu, then select an existing bookmarks folder or create a new one.
 
@@ -23,7 +23,7 @@ To switch languages later, open **Settings → Appearance → Language**. When u
 
 ## Установка
 
-1. Скачайте `moya-startovaya-1.0.14.zip` по ссылке выше. Архив **Source code** на GitHub предназначен для разработки.
+1. Скачайте `chrome-startpage-1.0.14.zip` по ссылке выше. Архив **Source code** на GitHub предназначен для разработки.
 2. Распакуйте ZIP в постоянную папку. Внутри неё должен лежать `manifest.json`.
 3. Откройте `chrome://extensions` и включите **Режим разработчика**.
 4. Нажмите **Загрузить распакованное расширение** и выберите эту папку.
@@ -34,7 +34,7 @@ Chrome читает файлы из выбранной папки. Оставь�
 <details>
 <summary>Проверить SHA-256 архива 1.0.14</summary>
 
-Для файла `moya-startovaya-1.0.14.zip` из раздела Releases контрольная сумма должна совпасть с этой строкой.
+Для файла `chrome-startpage-1.0.14.zip` из раздела Releases контрольная сумма должна совпасть с этой строкой.
 
 ```text
 7d378ea501ed407aeff8aeeda21915375ee76c7578916d730b0c4c29a8859c71

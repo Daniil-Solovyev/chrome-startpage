@@ -27,6 +27,6 @@ for (const path of files.sort()) {
   central.push(header, name); centralSize += header.length + name.length; offset += local.length + name.length + data.length;
 }
 const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(centralSize, 12); end.writeUInt32LE(offset, 16);
-const destination = new URL(`../moya-startovaya-${version}.zip`, import.meta.url);
+const destination = new URL(`../chrome-startpage-${version}.zip`, import.meta.url);
 await writeFile(destination, Buffer.concat([...body, ...central, end]));
 console.log(`Готово: ${destination.pathname} (${files.length} файлов; manifest.json в корне архива)`);
