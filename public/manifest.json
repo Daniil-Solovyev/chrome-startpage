@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Моя стартовая",
-  "version": "1.0.13",
-  "description": "Новая вкладка с поиском Google, быстрыми сайтами и настоящими закладками Chrome.",
+  "default_locale": "ru",
+  "name": "__MSG_appName__",
+  "version": "1.0.14",
+  "description": "__MSG_appDescription__",
   "minimum_chrome_version": "120",
   "permissions": [
     "bookmarks",

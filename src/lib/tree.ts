@@ -1,3 +1,4 @@
+import { messages } from '../i18n/messages';
 import type { BookmarkNode, FolderPath, PortableNode } from '../types';
 import { canonicalUrl } from './urls';
 
@@ -95,11 +96,7 @@ export function chromeMoveIndex(siblings: BookmarkNode[], sourceId: string, befo
   // Chrome interprets the destination against the tree BEFORE removal of the source.
   return originalIndex >= 0 && originalIndex <= destination ? destination + 1 : destination;
 }
-export function linkCountLabel(count: number): string {
-  if (count === 0) return 'Нет ссылок';
-  const last = count % 10; const tens = count % 100;
-  return `${count} ${tens >= 11 && tens <= 14 ? 'ссылок' : last === 1 ? 'ссылка' : last >= 2 && last <= 4 ? 'ссылки' : 'ссылок'}`;
-}
+export const linkCountLabel = messages.ru.linkCount;
 export function portableNodes(nodes: BookmarkNode[], tree: BookmarkNode[], colors: Record<string, string>): PortableNode[] {
   return nodes.map(node => node.url ? { title: node.title, url: node.url } : {
     title: node.title, color: colors[pathKey(tree, node.id)], children: portableNodes(node.children ?? [], tree, colors),

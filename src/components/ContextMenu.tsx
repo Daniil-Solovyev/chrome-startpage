@@ -1,8 +1,10 @@
+import { useMessages } from '../i18n';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 export interface MenuItem { label: string; icon?: ReactNode; action: () => void; danger?: boolean; disabled?: boolean }
 export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: MenuItem[]; onClose: () => void }) {
+  const t = useMessages();
   const ref = useRef<HTMLDivElement>(null); const [position, setPosition] = useState({ left: x, top: y });
   const previous = useRef(document.activeElement);
   useLayoutEffect(() => { ref.current?.setAttribute('popover', 'manual'); ref.current?.showPopover(); const r = ref.current?.getBoundingClientRect(); if (r) setPosition({ left: Math.max(8, Math.min(x, window.innerWidth - r.width - 8)), top: Math.max(8, Math.min(y, window.innerHeight - r.height - 8)) }); ref.current?.querySelector('button')?.focus(); }, [x, y]);
@@ -13,7 +15,7 @@ export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; it
     return () => { document.removeEventListener('pointerdown', outside); window.removeEventListener('resize', scroll); window.removeEventListener('scroll', scroll, true); if (previous.current instanceof HTMLElement && previous.current.isConnected) previous.current.focus(); };
   }, [onClose]);
   const dialogs = document.querySelectorAll('dialog[open]');
-  return createPortal(<div ref={ref} role="menu" aria-label="Действия" className="context-menu glass" style={position} onContextMenu={event => event.preventDefault()} onKeyDown={event => {
+  return createPortal(<div ref={ref} role="menu" aria-label={t.actions} className="context-menu glass" style={position} onContextMenu={event => event.preventDefault()} onKeyDown={event => {
     const buttons = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
     const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (event.key === 'Escape' || event.key === 'Tab') { event.preventDefault(); onClose(); }

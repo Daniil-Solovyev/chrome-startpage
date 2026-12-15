@@ -4,6 +4,7 @@ import { canonicalUrl, normalizeBookmarkUrl, normalizeUrl, searchTarget } from '
 import { parseBookmarks, parseSettings, validateBackground } from '../src/lib/validation';
 import { saveQuickLink, toggleQuickPin, visibleQuickLinks } from '../src/lib/quickLinks';
 import { DEFAULTS, type BookmarkNode } from '../src/types';
+import { messages } from '../src/i18n/messages';
 
 const tree: BookmarkNode[] = [{ id: '0', title: '', children: [
   { id: '1', parentId: '0', title: 'Панель закладок', children: [
@@ -72,6 +73,22 @@ describe('адреса и поиск', () => {
 });
 
 describe('импорт и быстрые сайты', () => {
+  it('поддерживает оба языка и старые настройки без языка', () => {
+    expect(parseSettings({ version: 1 }).language).toBe('ru');
+    expect(parseSettings({ version: 1, language: 'other' }).language).toBe('ru');
+    expect(parseSettings({ version: 1, language: 'en' }).language).toBe('en');
+    expect(parseSettings({ version: 1 }, 'en').language).toBe('en');
+    expect(parseSettings({ version: 1, language: 'ru' }, 'en').language).toBe('ru');
+  });
+  it('переводит счётчики и все сообщения английского словаря', () => {
+    expect([0, 1, 2, 11, 21].map(messages.en.linkCount)).toEqual(['No links', '1 link', '2 links', '11 links', '21 links']);
+    expect(Object.keys(messages.en).sort()).toEqual(Object.keys(messages.ru).sort());
+    for (const value of Object.values(messages.en)) {
+      const text = typeof value === 'string' ? value : String(value);
+      expect(text).not.toMatch(/[а-яё]/i);
+      expect(text.trim()).not.toBe('');
+    }
+  });
   it('сохраняет старые закрепления и оставляет сайт при откреплении без ответа topSites', () => {
     const site = { id: 'p', title: 'Старый сайт', url: 'https://saved.example/' };
     const settings = parseSettings({ version: 1, pinned: [site], quickCount: 1 });

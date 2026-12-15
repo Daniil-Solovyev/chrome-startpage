@@ -1,3 +1,4 @@
+import { LocalizedError } from '../i18n/messages';
 import { api } from '../platform';
 import type { BookmarkNode, PortableNode } from '../types';
 import { canMove, chromeMoveIndex } from '../lib/tree';
@@ -9,16 +10,16 @@ export const BookmarkService = {
     return api().bookmarks.create({ parentId, title: title.trim(), ...(url ? { url: normalizeBookmarkUrl(url) } : {}) });
   },
   async edit(node: BookmarkNode, title: string, url?: string) {
-    if (node.parentId === '0' || node.unmodifiable) throw new Error('Эту папку Chrome нельзя изменять.');
+    if (node.parentId === '0' || node.unmodifiable) throw new LocalizedError('folderReadOnly');
     return api().bookmarks.update(node.id, { title: title.trim(), ...(url ? { url: normalizeBookmarkUrl(url) } : {}) });
   },
   async remove(node: BookmarkNode) {
-    if (!node.parentId || node.parentId === '0' || node.unmodifiable) throw new Error('Эту папку Chrome нельзя удалить.');
+    if (!node.parentId || node.parentId === '0' || node.unmodifiable) throw new LocalizedError('cannotDelete');
     if (node.url) await api().bookmarks.remove(node.id); else await api().bookmarks.removeTree(node.id);
   },
   async move(id: string, parentId: string, beforeId?: string, after = false) {
     const tree = await this.getTree();
-    if (!canMove(tree, id, parentId)) throw new Error('Нельзя переместить папку в себя или свою подпапку.');
+    if (!canMove(tree, id, parentId)) throw new LocalizedError('cannotMove');
     const siblings = await api().bookmarks.getChildren(parentId);
     const index = chromeMoveIndex(siblings, id, beforeId, after);
     await api().bookmarks.move(id, { parentId, index });

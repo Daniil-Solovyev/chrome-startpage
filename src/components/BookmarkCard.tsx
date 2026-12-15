@@ -1,7 +1,8 @@
+import { useMessages } from '../i18n';
 import { useState, type DragEvent, type MouseEvent } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import type { BookmarkNode } from '../types';
-import { countLinks, linkCountLabel } from '../lib/tree';
+import { countLinks } from '../lib/tree';
 import { safeBookmarkHref } from '../lib/urls';
 import { Favicon, FolderIcon, IconButton, SiteLink } from './ui';
 
@@ -10,6 +11,7 @@ export function BookmarkCard({ node, color, onOpen, onMenu, onMove, list = false
   node: BookmarkNode; color: string; onOpen: (id: string) => void;
   onMenu: (event: MouseEvent, node: BookmarkNode) => void; onMove: MoveHandler; list?: boolean;
 }) {
+  const t = useMessages();
   const [drop, setDrop] = useState<'before' | 'inside' | 'after' | null>(null);
   const dragOver = (event: DragEvent<HTMLDivElement>) => {
     if (!event.dataTransfer.types.includes('application/x-startpage-bookmark')) return;
@@ -23,8 +25,8 @@ export function BookmarkCard({ node, color, onOpen, onMenu, onMove, list = false
     onDragOver={dragOver} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDrop(null); }}
     onDrop={event => { event.preventDefault(); event.stopPropagation(); const source = event.dataTransfer.getData('application/x-startpage-bookmark'); if (source && source !== node.id) { if (drop === 'inside') onMove(source, node.id); else if (node.parentId) onMove(source, node.parentId, node.id, drop === 'after'); } setDrop(null); }}
     onContextMenu={event => { event.preventDefault(); onMenu(event, node); }}>
-    {node.url ? <SiteLink className="bookmark-main" href={safeBookmarkHref(node.url) ?? '#'} onClick={event => { if (!safeBookmarkHref(node.url!)) { event.preventDefault(); onMenu(event, node); } }} title={`${node.title}\n${node.url}${safeBookmarkHref(node.url) ? '' : '\nЭтот тип ссылки можно изменить через меню'}`}><Favicon url={node.url} title={node.title} /><span className="bookmark-text"><span className="bookmark-title">{node.title || node.url}</span>{list && <span className="bookmark-count">{new URL(node.url).hostname}</span>}</span></SiteLink>
-      : <button className="bookmark-main" onClick={() => onOpen(node.id)} title={node.title}><FolderIcon color={color} /><span className="bookmark-text"><span className="bookmark-title">{node.title || 'Без названия'}</span><span className="bookmark-count">{linkCountLabel(countLinks(node))}</span></span></button>}
-    <IconButton className="icon-button card-menu" label={`Действия: ${node.title || 'Без названия'}`} onClick={event => onMenu(event, node)}><MoreHorizontal size={14} /></IconButton>
+    {node.url ? <SiteLink className="bookmark-main" href={safeBookmarkHref(node.url) ?? '#'} onClick={event => { if (!safeBookmarkHref(node.url!)) { event.preventDefault(); onMenu(event, node); } }} title={`${node.title}\n${node.url}${safeBookmarkHref(node.url) ? '' : '\n' + t.unsupportedLinkHint}`}><Favicon url={node.url} title={node.title} /><span className="bookmark-text"><span className="bookmark-title">{node.title || node.url}</span>{list && <span className="bookmark-count">{new URL(node.url).hostname}</span>}</span></SiteLink>
+      : <button className="bookmark-main" onClick={() => onOpen(node.id)} title={node.title}><FolderIcon color={color} /><span className="bookmark-text"><span className="bookmark-title">{node.title || t.untitled}</span><span className="bookmark-count">{t.linkCount(countLinks(node))}</span></span></button>}
+    <IconButton className="icon-button card-menu" label={t.actionsFor(node.title || t.untitled)} onClick={event => onMenu(event, node)}><MoreHorizontal size={14} /></IconButton>
   </div>;
 }

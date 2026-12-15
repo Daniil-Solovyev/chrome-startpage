@@ -1,3 +1,4 @@
+import { messages } from './i18n';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { NewTabPage } from './NewTabPage';
@@ -7,9 +8,10 @@ import './styles.css';
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error: Error, info: ErrorInfo) { console.error('Моя стартовая:', error, info.componentStack); }
+  componentDidCatch(error: Error, info: ErrorInfo) { console.error('[My Start Page]', error, info.componentStack); }
   render() {
-    if (this.state.failed) return <main className="crash-screen"><h1>Не удалось открыть стартовую</h1><p>Закладки Chrome сохранены. Попробуйте перезагрузить страницу.</p><button onClick={() => window.location.reload()}>Перезагрузить</button></main>;
+    const t = document.documentElement.lang === 'en' ? messages.en : messages.ru;
+    if (this.state.failed) return <main className="crash-screen"><h1>{t.crashTitle}</h1><p>{t.crashHint}</p><button onClick={() => window.location.reload()}>{t.reload}</button></main>;
     return this.props.children;
   }
 }

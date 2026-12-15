@@ -1,3 +1,4 @@
+import { messages, LocalizedError } from '../i18n/messages';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULTS, COLORS, type BookmarkNode, type Notice, type Settings } from '../types';
 import { BookmarkService } from '../services/BookmarkService';
@@ -32,10 +33,10 @@ export function useStartPage(initial?: StartPageState) {
     settingsRef.current = next; setSettings(next);
     if (!isExtension) return;
     // Save locally immediately; debounce only sync writes (including range sliders).
-    void StorageService.stage(next).catch(error => notify(errorMessage(error), true));
+    void StorageService.stage(next).catch(error => notify(errorMessage(error, messages[settingsRef.current.language]), true));
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      void StorageService.save(settingsRef.current).then(warning => { if (warning) notify(warning, true); }).catch(error => notify(errorMessage(error), true));
+      void StorageService.save(settingsRef.current).then(warning => { if (warning) notify(warning, true); }).catch(error => notify(errorMessage(error, messages[settingsRef.current.language]), true));
     }, 600);
   }, [notify]);
   const refresh = useCallback(() => {
@@ -71,9 +72,9 @@ export function useStartPage(initial?: StartPageState) {
         settingsRef.current = loaded.settings; setSettings(loaded.settings);
         rootRef.current = loaded.rootId; setRootId(loaded.rootId);
         setBackground(loaded.background); setTopSites(loaded.topSites);
-        if (loaded.topSitesFailed) notify('Не удалось получить часто посещаемые сайты. Можно добавить ссылки вручную.', true);
+        if (loaded.topSitesFailed) notify(messages[loaded.settings.language].topSitesFailed, true);
         const beforeStartupSave = revision.current;
-        unsubBookmarks = BookmarkService.subscribe(() => { void refresh().catch(error => notify(errorMessage(error), true)); });
+        unsubBookmarks = BookmarkService.subscribe(() => { void refresh().catch(error => notify(errorMessage(error, messages[settingsRef.current.language]), true)); });
         unsubStorage = StorageService.subscribe(() => {
           const before = revision.current; const request = ++storageRequest.current;
           void StorageService.load().then(incoming => {
@@ -86,14 +87,14 @@ export function useStartPage(initial?: StartPageState) {
               rootRef.current = selectedRoot?.id ?? null; setRootId(selectedRoot?.id ?? null);
             }
             setBackground(incoming.background);
-          }).catch(error => notify(errorMessage(error), true));
+          }).catch(error => notify(errorMessage(error, messages[settingsRef.current.language]), true));
         });
         await StorageService.saveFolderPaths(paths);
         if (cancelled) return;
         const unchanged = () => beforeStartupSave === revision.current && settingsRef.current === loaded.settings && rootRef.current === loaded.rootId;
         if (loaded.rootId && unchanged()) await StorageService.saveRoot(loaded.rootId, JSON.stringify(loaded.settings.rootPath));
         if (!cancelled && loaded.needsSync && unchanged()) update(loaded.settings);
-      } catch (error) { if (!cancelled) setFatal(errorMessage(error)); }
+      } catch (error) { if (!cancelled) setFatal(errorMessage(error, messages[settingsRef.current.language])); }
       finally { if (!cancelled) setReady(true); }
     };
     void hydrate();
@@ -102,7 +103,7 @@ export function useStartPage(initial?: StartPageState) {
   useEffect(() => () => { clearTimeout(saveTimer.current); noticeTimers.current.forEach(clearTimeout); }, []);
   const selectRoot = async (id: string) => {
     const node = findNode(treeRef.current, id);
-    if (!node || node.url || node.id === '0') throw new Error('Выберите доступную папку закладок.');
+    if (!node || node.url || node.id === '0') throw new LocalizedError('chooseAvailableFolder');
     const path = nodePath(treeRef.current, id);
     const colors = !rootRef.current && settingsRef.current.rootPath ? rebaseColors(settingsRef.current.folderColors, settingsRef.current.rootPath, path) : settingsRef.current.folderColors;
     rootRef.current = id; setRootId(id);

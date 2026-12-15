@@ -1,3 +1,4 @@
+import { LocalizedError } from '../i18n/messages';
 import type { QuickLink, Settings } from '../types';
 import { canonicalUrl } from './urls';
 
@@ -36,7 +37,7 @@ export function saveQuickLink(settings: Settings, link: QuickLink, previous?: Qu
   const previousKey = previous && canonicalUrl(previous.url);
   const matches = (item: QuickLink) => canonicalUrl(item.url) === key;
   if (key !== previousKey && (settings.pinned.some(matches) || settings.manual.some(matches))) {
-    throw new Error('Этот сайт уже сохранён.');
+    throw new LocalizedError('duplicateSite');
   }
   const group = settings.pinned.some(item => canonicalUrl(item.url) === previousKey) ? 'pinned' : 'manual';
   const links = [...settings[group]];

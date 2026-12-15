@@ -10,6 +10,14 @@ afterEach(() => { testApi.storage.sync.set.mockReset().mockImplementation(syncSe
 const deferred = () => { let resolve!: () => void; const promise = new Promise<void>(done => { resolve = done; }); return { promise, resolve }; };
 
 describe('устойчивое сохранение настроек', () => {
+  it('синхронизирует язык и сообщает об ошибке синхронизации на этом языке', async () => {
+    const settings = { ...structuredClone(DEFAULTS), language: 'en' as const };
+    expect(await StorageService.save(settings)).toBeNull();
+    memory.local = {};
+    expect((await StorageService.load()).settings.language).toBe('en');
+    testApi.storage.sync.set.mockRejectedValueOnce(new Error('quota'));
+    expect(await StorageService.save(settings)).toContain('Saved locally');
+  });
   it('разбивает Unicode-данные на элементы менее 8192 байт и собирает их обратно', async () => {
     const settings = structuredClone(DEFAULTS);
     for (let i = 0; i < 40; i++) settings.folderColors[JSON.stringify([{ title: `${'Папка'.repeat(25)}${i}`, occurrence: 0 }])] = '#87a7f5';

@@ -26,6 +26,40 @@ async function openPage() { render(<NewTabPage />); await screen.findByRole('hea
 function menu(label: string) { fireEvent.click(screen.getByRole('button', { name: label })); }
 
 describe('действия в интерфейсе с тестовым адаптером Chrome API', () => {
+  it('меняет язык при первом запуске и создаёт папку с показанным названием', async () => {
+    render(<NewTabPage />);
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Язык' }), { target: { value: 'en' } });
+    const dialog = screen.getByRole('dialog', { name: 'Let’s get started' });
+    expect(within(dialog).getByText('Create “My Start Page”')).toBeDefined();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create folder' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(testApi.bookmarks.create).toHaveBeenCalledWith({ parentId: '1', title: 'My Start Page' });
+  });
+  it('переводит диалоги, меню, ошибки и заголовки без переименования закладок', async () => {
+    seed(); await openPage();
+    const tree = structuredClone(memory.tree);
+    menu('Открыть настройки');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Язык' }), { target: { value: 'en' } });
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('My Start Page');
+    menu('Reset appearance');
+    cleanup(); render(<NewTabPage />);
+    await screen.findByRole('heading', { name: 'My folders' });
+    expect(screen.getByRole('link', { name: 'Mail' })).toBeDefined();
+    expect(screen.getByRole('button', { name: /^Работа/ }).textContent).toContain('1 link');
+    expect(screen.getByRole('button', { name: /^Покупки/ }).textContent).toContain('No links');
+    menu('Actions for Работа');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    const confirm = screen.getByRole('dialog', { name: 'Delete folder?' });
+    expect(confirm.textContent).toContain('“Работа”');
+    menu('Cancel');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    menu('Add shortcut');
+    fireEvent.change(screen.getByLabelText('Site address'), { target: { value: 'javascript:alert(1)' } });
+    menu('Save');
+    expect((await screen.findByRole('alert')).textContent).toContain('Only http:// and https://');
+    expect(memory.tree).toEqual(tree);
+  });
   it('первый запуск создаёт только выбранную новую папку и не меняет существующие закладки', async () => {
     const before = JSON.stringify(findNode(memory.tree, '40'));
     render(<NewTabPage />); const dialog = await screen.findByRole('dialog', { name: 'С чего начнём?' });

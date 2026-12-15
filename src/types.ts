@@ -10,7 +10,9 @@ export interface BookmarkNode {
 
 export type FolderPath = { title: string; occurrence: number }[];
 export interface QuickLink { id: string; title: string; url: string }
+export type Language = 'ru' | 'en';
 export interface Settings {
+  language: Language;
   version: 1;
   rootPath: FolderPath | null;
   theme: 'dark' | 'light' | 'system';
@@ -44,7 +46,7 @@ export interface BookmarkExport {
 export type Notice = { id: number; message: string; error: boolean };
 export const COLORS = ['#87a7f5', '#b587f5', '#51c6ab', '#f3c557', '#f28eab', '#5faaff', '#f59b69', '#a5b0c9'];
 export const DEFAULTS: Settings = {
-  version: 1, rootPath: null, theme: 'dark', background: 'mountains',
+  version: 1, language: 'ru', rootPath: null, theme: 'dark', background: 'mountains',
   dimming: 0.25, opacity: 0.15, cardSize: 'normal', quickCount: 8,
   openInNewTab: true, showQuick: true, showFolders: true, view: 'grid',
   pinned: [], manual: [], hidden: [], quickOrder: [], folderColors: {},

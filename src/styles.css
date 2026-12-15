@@ -294,6 +294,8 @@
   .range-setting output { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
   input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
   .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; font-size: 13px; padding: 10px 0; }
+  .setting-row.language-row { padding: 0 0 16px; }
+  .language-row span { display: flex; align-items: center; gap: 8px; }
   .setting-row select { width: 150px; font-size: 12px; height: 36px; }
   .setting-row input[type=number] { width: 70px; height: 36px; }
   .setting-row input[type=checkbox] { accent-color: var(--accent); width: 18px; height: 18px; }

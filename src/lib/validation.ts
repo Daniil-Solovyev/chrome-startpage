@@ -1,4 +1,5 @@
-import { DEFAULTS, type BookmarkExport, type FolderPath, type PortableNode, type Settings } from '../types';
+import { messages, LocalizedError } from '../i18n/messages';
+import { DEFAULTS, type BookmarkExport, type FolderPath, type PortableNode, type Settings, type Language } from '../types';
 import { canonicalUrl, normalizeBookmarkUrl, normalizeUrl } from './urls';
 
 export const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -8,10 +9,11 @@ export const isColor = (v: unknown): v is string => typeof v === 'string' && /^#
 function folderPath(v: unknown): v is FolderPath {
   return Array.isArray(v) && v.every(part => record(part) && text(part.title) && Number.isSafeInteger(part.occurrence) && (part.occurrence as number) >= 0);
 }
-export function parseSettings(value: unknown): Settings {
-  if (!record(value) || value.version !== 1) throw new Error('Неподдерживаемая версия настроек.');
+export function parseSettings(value: unknown, fallbackLanguage: Language = 'ru'): Settings {
+  if (!record(value) || value.version !== 1) throw new LocalizedError('settingsVersion');
   const result = structuredClone(DEFAULTS);
-  if (value.rootPath !== null && value.rootPath !== undefined && !folderPath(value.rootPath)) throw new Error('Некорректный путь корневой папки.');
+  result.language = value.language === 'en' || value.language === 'ru' ? value.language : fallbackLanguage;
+  if (value.rootPath !== null && value.rootPath !== undefined && !folderPath(value.rootPath)) throw new LocalizedError('invalidRoot');
   result.rootPath = folderPath(value.rootPath) ? value.rootPath : null;
   if (['dark', 'light', 'system'].includes(String(value.theme))) result.theme = value.theme as Settings['theme'];
   if (['mountains', 'plain', 'custom'].includes(String(value.background))) result.background = value.background as Settings['background'];
@@ -26,7 +28,7 @@ export function parseSettings(value: unknown): Settings {
     const links = value[group];
     if (!Array.isArray(links)) continue;
     for (const item of links) {
-      if (!record(item) || !text(item.title, 300) || !text(item.url, 8000)) throw new Error('Некорректная быстрая ссылка.');
+      if (!record(item) || !text(item.title, 300) || !text(item.url, 8000)) throw new LocalizedError('invalidShortcut');
       const url = normalizeUrl(item.url); const key = canonicalUrl(url);
       if (!seen.has(key)) { result[group].push({ id: text(item.id, 100) ? item.id : key, title: item.title, url }); seen.add(key); }
     }
@@ -40,24 +42,24 @@ export function parseSettings(value: unknown): Settings {
   }
   return result;
 }
-export function parseBookmarks(value: unknown): BookmarkExport {
+export function parseBookmarks(value: unknown, language: Language = 'ru'): BookmarkExport {
   if (!record(value) || value.format !== 'moya-startovaya-bookmarks' || value.version !== 1 || !Array.isArray(value.children)) {
-    throw new Error('Нужен JSON-файл структуры «Моей стартовой», версия 1.');
+    throw new LocalizedError('bookmarksFormat');
   }
   let size = 0;
   const walk = (items: unknown[]): PortableNode[] => items.map(item => {
-    if (++size > 100000) throw new Error('Файл содержит более 100 000 элементов. Разделите импорт на части.');
-    if (!record(item) || !text(item.title)) throw new Error('Некорректное название в файле закладок.');
+    if (++size > 100000) throw new LocalizedError('tooManyItems');
+    if (!record(item) || !text(item.title)) throw new LocalizedError('invalidTitle');
     if (typeof item.url === 'string') return { title: item.title, url: normalizeBookmarkUrl(item.url) };
-    if (!Array.isArray(item.children)) throw new Error('У папки отсутствует список содержимого.');
+    if (!Array.isArray(item.children)) throw new LocalizedError('missingContents');
     return { title: item.title, children: walk(item.children), ...(isColor(item.color) ? { color: item.color } : {}) };
   });
-  return { format: 'moya-startovaya-bookmarks', version: 1, title: text(value.title) ? value.title : 'Импорт', children: walk(value.children) };
+  return { format: 'moya-startovaya-bookmarks', version: 1, title: text(value.title) ? value.title : messages[language].importTitle, children: walk(value.children) };
 }
 export function validateBackground(value: unknown): string | null {
   if (value == null) return null;
   if (typeof value !== 'string' || value.length > 6_000_000 || !/^data:image\/(?:png|jpeg|webp);base64,[a-z\d+/=\r\n]+$/i.test(value)) {
-    throw new Error('Фон должен быть изображением PNG, JPEG или WebP размером до 4 МБ.');
+    throw new LocalizedError('invalidBackground');
   }
   return value;
 }

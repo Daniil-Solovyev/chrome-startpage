@@ -1,3 +1,4 @@
+import { messages } from '../i18n/messages';
 import { api, errorMessage } from '../platform';
 import { DEFAULTS, type Settings } from '../types';
 import { parseSettings, record, validateBackground } from '../lib/validation';
@@ -44,6 +45,7 @@ export const StorageService = {
     };
   },
   save(settings: Settings): Promise<string | null> {
+    const t = messages[settings.language];
     const snapshot: Snapshot = { timestamp: Date.now(), settings: structuredClone(settings) };
     const localSaved = api().storage.local.set({ snapshot });
     const write = async () => {
@@ -51,7 +53,7 @@ export const StorageService = {
       try {
         const serialized = JSON.stringify(snapshot);
         // Keep each UTF-8 item below Chrome's 8192-byte limit; custom images stay local.
-        if (new TextEncoder().encode(serialized).length > 44000) return 'Настройки сохранены на этом компьютере. Для синхронизации данных слишком много; используйте экспорт JSON.';
+        if (new TextEncoder().encode(serialized).length > 44000) return t.tooLargeToSync;
         const chars = Array.from(serialized); const generation = crypto.randomUUID();
         const pieces: Record<string, unknown> = {};
         for (let i = 0; i < chars.length; i += 1900) pieces[`${PREFIX}${generation}.${i / 1900}`] = chars.slice(i, i + 1900).join('');
@@ -63,7 +65,7 @@ export const StorageService = {
         const obsolete = record(previous) && typeof previous.generation === 'string' ? Object.keys(old).filter(key => key.startsWith(`${PREFIX}${previous.generation}.`)) : [];
         if (obsolete.length) await api().storage.sync.remove(obsolete);
         return null;
-      } catch (error) { return `Сохранено локально. Синхронизация Chrome пока недоступна: ${errorMessage(error)} Настройки можно перенести через JSON.`; }
+      } catch (error) { return t.syncUnavailable(errorMessage(error, t)); }
     };
     queue = queue.catch(() => null).then(() => typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request('moya-startovaya-sync', write) : write());
     return queue;

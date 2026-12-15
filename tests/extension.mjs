@@ -11,7 +11,7 @@ await mkdir(evidence, { recursive: true });
 const extensionPath = resolve('dist');
 let context;
 const errors = [];
-async function launch() {
+async function launch(folderHeading = 'Мои папки') {
   const systemChrome = process.env.CHROME_PATH;
   context = await chromium.launchPersistentContext(profile, {
     ...(systemChrome ? { executablePath: systemChrome } : { channel: 'chromium' }),
@@ -37,7 +37,7 @@ async function launch() {
     await cdp.send('Extensions.loadUnpacked', { path: extensionPath });
   }
   await page.goto('chrome://newtab/');
-  await page.getByRole('heading', { name: 'Мои папки' }).waitFor();
+  await page.getByRole('heading', { name: folderHeading }).waitFor();
   const firstFrame = await page.evaluate(() => window.__startPageFirstFrame);
   assert(firstFrame && firstFrame.hasFolders && !firstFrame.hasLoader, 'Первый видимый экран должен содержать готовые разделы без промежуточной загрузки');
   return page;
@@ -65,6 +65,9 @@ async function checkLinkAlignment(card, textSelector) {
 }
 try {
   let page = await launch();
+  await page.getByRole('combobox', { name: 'Язык' }).selectOption('en');
+  await page.getByRole('dialog', { name: 'Let’s get started' }).waitFor();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('ru');
   await page.getByRole('dialog', { name: 'С чего начнём?' }).getByRole('button', { name: 'Создать папку', exact: true }).click();
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
   const runtime = await page.evaluate(() => ({ id: chrome.runtime.id, hasBookmarks: Boolean(chrome.bookmarks), hasTopSites: Boolean(chrome.topSites) }));
@@ -224,12 +227,44 @@ try {
   }
   check('Отсутствие горизонтального overflow: 1160, 768, 390, 320 px');
   await context.setOffline(true); await page.reload(); await page.getByRole('button', { name: /^Разработка/ }).waitFor(); check('Офлайн-загрузка закладок и оформления');
+  await page.getByRole('button', { name: 'Открыть настройки' }).click();
+  await page.getByRole('combobox', { name: 'Язык' }).selectOption('en');
+  dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
+  await dialog.getByRole('switch', { name: 'Open links in a new tab' }).waitFor();
+  assert.equal(await page.title(), 'My Start Page');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  for (const [width, height] of [[320, 700], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    assert(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth));
+    await page.screenshot({ path: join(evidence, `settings-en-${width}.png`), animations: 'disabled' });
+  }
+  await dialog.getByRole('button', { name: 'Import and export' }).click();
+  const exported = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Export settings' }).click();
+  const englishFile = join(evidence, 'settings-en.json');
+  await (await exported).saveAs(englishFile);
+  assert.equal(JSON.parse(await readFile(englishFile, 'utf8')).settings.language, 'en');
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.getByRole('region', { name: 'Most visited' }).waitFor();
+  await page.getByRole('button', { name: 'Actions for Пример' }).waitFor();
+  await page.screenshot({ path: join(evidence, 'desktop-en.png'), animations: 'disabled' });
+  check('Язык меняется сразу, при первом запуске и в настройках, сохраняется в JSON и работает офлайн');
   await context.close(); context = null;
-  page = await launch(); assert(await page.locator('.theme-light').count());
+  page = await launch('My folders'); assert(await page.locator('.theme-light').count());
   const savedLink = page.locator('.quick-link').filter({ hasText: 'Пример' });
   await savedLink.waitFor();
   assert.equal(await savedLink.locator('.pin-marker').count(), 0);
   assert.equal(await savedLink.getAttribute('target'), '_self');
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('ru');
+  await page.getByRole('button', { name: 'Перенос данных' }).click();
+  await page.getByLabel('JSON-файл для импорта').setInputFiles(englishFile);
+  await page.getByRole('button', { name: 'Применить импорт' }).click();
+  await page.getByRole('dialog', { name: 'Settings', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Appearance' }).click();
+  assert.equal(await page.getByRole('combobox', { name: 'Language' }).inputValue(), 'en');
+  check('Импорт настроек восстанавливает английский язык');
   check('Сохранение данных после перезапуска браузера');
   assert.deepEqual(errors, []); check('Нет JS-ошибок и ошибок в консоли');
   console.log(`Скриншоты и экспорт: ${evidence}`);

@@ -1,3 +1,4 @@
+import { messages, LocalizedError } from './i18n/messages';
 import type { BookmarkNode } from './types';
 
 interface ChromeEvent { addListener(listener: () => void): void; removeListener(listener: () => void): void }
@@ -33,9 +34,10 @@ interface ChromeApi {
 export const chromeApi = (globalThis as unknown as { chrome?: ChromeApi }).chrome;
 export const isExtension = Boolean(chromeApi?.runtime?.id && chromeApi.bookmarks);
 export function api(): ChromeApi {
-  if (!isExtension || !chromeApi) throw new Error('Установите сборку расширения через chrome://extensions.');
+  if (!isExtension || !chromeApi) throw new LocalizedError('installExtension');
   return chromeApi;
 }
-export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Не удалось выполнить действие. Повторите попытку.';
+export function errorMessage(error: unknown, t = messages.ru): string {
+  if (error instanceof LocalizedError) return t[error.key];
+  return error instanceof Error ? error.message : t.actionFailed;
 }
