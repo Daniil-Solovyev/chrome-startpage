@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Моя стартовая",
+  "version": "1.0.13",
+  "description": "Новая вкладка с поиском Google, быстрыми сайтами и настоящими закладками Chrome.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "bookmarks",
+    "topSites",
+    "storage",
+    "favicon"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'; frame-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
+  }
+}

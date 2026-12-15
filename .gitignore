@@ -1,0 +1,30 @@
+node_modules/
+dist/
+*.zip
+test-results/
+playwright-report/
+.DS_Store
+
+# Локальные настройки, ключи и экспорты
+.env
+.env.*
+*.pem
+*.key
+*.crx
+*.p12
+.npmrc
+.idea/
+.vscode/
+/.aws
+.agents/
+.codex/
+moya-startovaya-settings*.json
+moya-startovaya-bookmarks*.json
+
+# Рабочие материалы и исходники макета
+/IMG_*.jpg
+/макет.png
+/tz
+/DESIGN.md
+/PRODUCT.md
+/TESTING.md
