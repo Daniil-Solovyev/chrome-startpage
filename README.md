@@ -1,74 +1,48 @@
-# Моя стартовая
+# Chrome Startpage
 
-Расширение для **Google Chrome 120+** заменяет страницу новой вкладки. На ней можно искать в Google, открывать частые сайты и работать с папками из закладок Chrome.
+**[Download ZIP · Скачать ZIP](https://github.com/Daniil-Solovyev/chrome-startpage/releases/download/v1.0.14/chrome-startpage-1.0.14.zip)** · [v1.0.14](https://github.com/Daniil-Solovyev/chrome-startpage/releases/tag/v1.0.14) · Chrome 120+
 
-**[Скачать расширение 1.0.14 для Chrome · ZIP](https://github.com/Daniil-Solovyev/chrome-startpage/releases/download/v1.0.14/chrome-startpage-1.0.14.zip)** · [Все версии](https://github.com/Daniil-Solovyev/chrome-startpage/releases)
+**EN** · Google Search, shortcuts and Chrome bookmarks on your new tab. Customize the theme, background and how links open.
 
-**Русский · English** — выберите язык при первом запуске или в разделе **Настройки → Оформление → Язык**. Перевод применяется сразу. Названия ваших закладок и папок остаются прежними.
+**RU** · Поиск Google, быстрые ссылки и закладки Chrome на новой вкладке. Можно настроить тему, фон и способ открытия ссылок.
 
-<details>
-<summary>English · Installation and language settings</summary>
+![Chrome Startpage · My Start Page · Моя стартовая](docs/startpage.png)
 
-**My Start Page** replaces the Chrome new tab page with Google Search, shortcuts and your Chrome bookmarks. Requires Chrome 120 or later.
+## English
 
-1. [Download the extension ZIP](https://github.com/Daniil-Solovyev/chrome-startpage/releases/download/v1.0.14/chrome-startpage-1.0.14.zip) and extract it to a permanent folder.
+1. Extract the ZIP to a permanent folder.
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`.
-3. Open a new tab. Choose **English** from the **Язык** menu, then select an existing bookmarks folder or create a new one.
+3. Open a new tab. Choose **English** in the **Язык** menu, then select or create a bookmarks folder.
 
-To switch languages later, open **Settings → Appearance → Language**. When updating, replace the files in the same folder and reload the extension to keep your settings.
+**Language** · Settings → Appearance → Language
 
-</details>
+**Updates** · Back up your settings under **Settings → Import and export**. Replace the files in the **same folder**, then click ↻ on the extension card in `chrome://extensions`.
 
-![Новая вкладка с поиском Google, быстрыми сайтами и папками закладок](docs/startpage.png)
+## Русский
 
-## Установка
+1. Распакуйте ZIP в постоянную папку.
+2. Откройте `chrome://extensions`, включите **Режим разработчика**, нажмите **Загрузить распакованное расширение** и выберите папку с `manifest.json`.
+3. Откройте новую вкладку. Выберите язык, затем укажите существующую папку закладок или создайте новую.
 
-1. Скачайте `chrome-startpage-1.0.14.zip` по ссылке выше. Архив **Source code** на GitHub предназначен для разработки.
-2. Распакуйте ZIP в постоянную папку. Внутри неё должен лежать `manifest.json`.
-3. Откройте `chrome://extensions` и включите **Режим разработчика**.
-4. Нажмите **Загрузить распакованное расширение** и выберите эту папку.
-5. Откройте новую вкладку. Выберите существующую папку закладок или создайте «Моя стартовая».
+**Язык** · Настройки → Оформление → Язык
 
-Chrome читает файлы из выбранной папки. Оставьте её на месте.
+**Обновление** · Сохраните копию настроек в разделе **Настройки → Перенос данных**. Замените файлы **в той же папке** и нажмите ↻ на карточке расширения в `chrome://extensions`.
+
+## Permissions · Разрешения
+
+| Chrome API | English | Русский |
+| --- | --- | --- |
+| `bookmarks` | Read, edit and delete Chrome bookmarks and folders | Просмотр, изменение и удаление закладок и папок Chrome |
+| `topSites` | Suggest frequently visited sites | Подбор часто посещаемых сайтов |
+| `storage` | Sync settings and shortcuts, store your background locally | Синхронизация настроек и ссылок, локальное хранение фона |
+| `favicon` | Show site icons from Chrome | Показ значков сайтов из Chrome |
+
+**EN** · The extension has no backend or analytics. Searches go to Google when you submit them.
+
+**RU** · У расширения нет своего сервера и аналитики. Запрос уходит в Google, когда вы запускаете поиск.
 
 <details>
-<summary>Проверить SHA-256 архива 1.0.14</summary>
-
-Для файла `chrome-startpage-1.0.14.zip` из раздела Releases контрольная сумма должна совпасть с этой строкой.
-
-```text
-7d378ea501ed407aeff8aeeda21915375ee76c7578916d730b0c4c29a8859c71
-```
-
-</details>
-
-## Как обновиться и сохранить настройки
-
-Перед обновлением откройте **Настройки → Перенос данных → Экспорт настроек** и сохраните JSON. Распакуйте новую версию с заменой файлов **в ту же папку**, затем нажмите ↻ на карточке расширения в `chrome://extensions`. Удалять расширение не нужно.
-
-Если Chrome установил новую версию отдельно и снова предлагает выбрать папку, откройте прежнюю версию и экспортируйте настройки. Затем включите новую версию, выберите прежнюю папку закладок и откройте **Настройки → Перенос данных → Выбрать JSON-файл**. Проверьте предпросмотр и подтвердите импорт. В том же профиле повторно импортировать структуру закладок не нужно.
-
-## Что можно настроить
-
-- **Быстрые сайты.** Нажмите «+», чтобы добавить ссылку. Закрепление даёт ей приоритет при нехватке места. Открепление сохраняет ссылку. Перечёркнутый глаз рядом с плюсом скрывает весь раздел.
-- **Ссылки.** В разделе **Настройки → Оформление → Содержимое страницы** можно вернуть «Часто посещаемые» и выбрать, в какой вкладке открывать ссылки. По умолчанию открывается новая вкладка.
-- **Папки.** Перетаскивайте закладки, выбирайте цвета папок, переключайтесь между карточками и списком. Изменения и удаления применяются к настоящим закладкам Chrome.
-- **Оформление.** Выберите светлую, тёмную или системную тему, загрузите свой фон и измените размер карточек.
-
-## Зачем нужны разрешения
-
-| Разрешение | Для чего используется |
-| --- | --- |
-| `bookmarks` | Показывать, создавать, перемещать, изменять и удалять закладки и папки Chrome. |
-| `topSites` | Получать от Chrome список часто посещаемых сайтов для автоматических предложений. |
-| `storage` | Сохранять настройки и быстрые ссылки, синхронизировать их через Chrome, хранить свой фон локально. |
-| `favicon` | Показывать значки сайтов из браузера рядом со ссылками. |
-
-У расширения нет собственного сервера и аналитики. Поисковые запросы отправляются в Google при отправке формы. Автоматические предложения зависят от профиля Chrome. Экспорт настроек включает сохранённые быстрые ссылки и пользовательский фон. Храните этот файл и экспорт закладок в личном хранилище.
-
-## Сборка из исходников
-
-Проект использует React, TypeScript, Vite и Manifest V3. Для сборки подойдёт Node.js 22.15 с npm.
+<summary>Build · Сборка · Node.js 22.15</summary>
 
 ```sh
 npm ci
@@ -76,4 +50,13 @@ npm test
 npm run package
 ```
 
-Команда создаёт папку `dist/` для Chrome и готовый ZIP в корне проекта. Для проверки в отдельном временном профиле браузера выполните `npx playwright install chromium`, затем `npm run test:e2e`.
+</details>
+
+<details>
+<summary>SHA-256 · chrome-startpage-1.0.14.zip</summary>
+
+```text
+7d378ea501ed407aeff8aeeda21915375ee76c7578916d730b0c4c29a8859c71
+```
+
+</details>
